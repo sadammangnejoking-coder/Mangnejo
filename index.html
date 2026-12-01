@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="description" content="MANGNEJO Pro Video & Reels Editor" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="app-icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="app-icon-192.png" />
+  <title>MANGNEJO — Video Editing Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b0d12',
+              panel: '#131722',
+              card: '#1b2030',
+              border: '#272e42',
+              accent: '#00e5ff',
+              accent2: '#7c3aed',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0b0d12;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #272e42;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00e5ff;
+      cursor: pointer;
+      border: 2px solid #0b0d12;
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00e5ff;
+      cursor: pointer;
+      border: 2px solid #0b0d12;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131722;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e374f;
+      border-radius: 999px;
+    }
+    /* Checkerboard background behind preview canvas */
+    .canvas-stage {
+      background-image: radial-gradient(#1f2638 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    /* Active Tool Tab */
+    .tool-tab-active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(124, 58, 237, 0.18));
+      border-color: #00e5ff !important;
+      color: #00e5ff !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-studio-panel border-b border-studio-border px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-40">
+    <!-- Brand Logo & Name -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <i class="fa-solid fa-clapperboard text-slate-950 text-base"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent">
+            MANGNEJO
+          </h1>
+          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Studio
+          </span>
+        </div>
+        <p class="text-[10px] text-slate-400 hidden sm:block">Pro Video & Reels Editor</p>
+      </div>
+    </div>
+
+    <!-- Aspect Ratio Selector (9:16 TikTok/Reels, 16:9, 1:1) -->
+    <div class="flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border gap-1">
+      <button onclick="setAspectRatio('9:16')" id="ratio-9-16" title="TikTok / Instagram Reels / Shorts"
+        class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition">
+        <i class="fa-solid fa-mobile-screen"></i>
+        <span>9:16</span>
+      </button>
+      <button onclick="setAspectRatio('16:9')" id="ratio-16-9" title="YouTube / Widescreen"
+        class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-300 hover:bg-studio-card transition">
+        <i class="fa-solid fa-tv"></i>
+        <span>16:9</span>
+      </button>
+      <button onclick="setAspectRatio('1:1')" id="ratio-1-1" title="Square Post"
+        class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-300 hover:bg-studio-card transition">
+        <i class="fa-regular fa-square"></i>
+        <span>1:1</span>
+      </button>
+    </div>
+
+    <!-- Right Actions: About Us, Contact Us, Export -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="installAppBtn" type="button" onclick="installMANGNEJOApp()"
+        class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>Install App</span>
+      </button>
+      <button onclick="openModal('aboutModal')"
+        class="px-2.5 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-info text-cyan-400"></i>
+        <span class="hidden md:inline">About Us</span>
+      </button>
+      <button onclick="openModal('contactModal')"
+        class="px-2.5 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-envelope text-purple-400"></i>
+        <span class="hidden md:inline">Contact Us</span>
+      </button>
+      <button onclick="startExport()" id="exportBtn"
+        class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-download"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN EDITOR WORKSPACE ==================== -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT / TOP: VIDEO PREVIEW STAGE -->
+    <section class="flex-1 flex flex-col justify-between bg-studio-bg canvas-stage relative min-h-[340px] sm:min-h-[420px]">
+
+      <!-- Top Media Quick Bar -->
+      <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-studio-panel/80 backdrop-blur border-b border-studio-border/60">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-video"></i>
+            <span>Import Video</span>
+            <input type="file" id="videoUpload" accept="video/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-image"></i>
+            <span>Import Image</span>
+            <input type="file" id="imageUpload" accept="image/*" class="hidden" />
+          </label>
+          <button onclick="loadDemoMode()"
+            class="px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-300 text-xs font-medium flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+            <span>Demo Clip</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <!-- Image Duration Selector (visible/active for imported images) -->
+          <div id="imageDurationControl" class="hidden items-center gap-1.5 bg-studio-card px-2.5 py-1 rounded-lg border border-emerald-500/30">
+            <i class="fa-regular fa-clock text-emerald-400"></i>
+            <label for="imageDurationSelect" class="text-[11px] text-emerald-200 font-medium">Img Time:</label>
+            <select id="imageDurationSelect" onchange="setImageDuration(parseFloat(this.value))"
+              class="bg-studio-bg text-emerald-300 text-[11px] font-mono rounded px-1.5 py-0.5 border border-studio-border outline-none">
+              <option value="3">3s</option>
+              <option value="5" selected>5s</option>
+              <option value="8">8s</option>
+              <option value="10">10s</option>
+              <option value="15">15s</option>
+            </select>
+          </div>
+
+          <span id="fitModeBadge" onclick="toggleFitMode()" title="Toggle Cover / Fit framing"
+            class="cursor-pointer px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border text-slate-200 hover:border-cyan-400 transition">
+            <i class="fa-solid fa-expand mr-1 text-cyan-400"></i><span id="fitModeText">Cover</span>
+          </span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Drag text/stickers on screen</span>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvasWrapper" class="flex-1 flex items-center justify-center p-3 sm:p-5 overflow-hidden relative">
+        <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/80 border border-studio-border bg-black flex items-center justify-center">
+          <canvas id="previewCanvas" class="block touch-none cursor-grab active:cursor-grabbing"></canvas>
+        </div>
+
+        <!-- Export Progress Overlay -->
+        <div id="exportOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center mb-3 animate-pulse">
+            <i class="fa-solid fa-film text-cyan-400 text-2xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-1">Rendering MANGNEJO Video...</h3>
+          <p class="text-xs text-slate-400 max-w-xs mb-4">Recording canvas effects, stickers, text & audio in real-time. Please keep this tab open.</p>
+          <div class="w-64 bg-studio-card rounded-full h-2.5 overflow-hidden border border-studio-border mb-2">
+            <div id="exportProgressBar" class="bg-gradient-to-r from-cyan-400 to-purple-500 h-full w-0 transition-all duration-150"></div>
+          </div>
+          <span id="exportPercent" class="text-xs font-bold text-cyan-300">0%</span>
+          <button onclick="cancelExport()" class="mt-4 px-4 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold">
+            Cancel Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Playback Controls & Mini Timeline -->
+      <div class="bg-studio-panel border-t border-studio-border px-3 sm:px-5 py-2.5 space-y-2">
+        <!-- Play / Timecode / Scrub -->
+        <div class="flex items-center gap-3">
+          <button onclick="togglePlay()" id="playPauseBtn"
+            class="w-9 h-9 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 flex items-center justify-center shadow-md transition shrink-0">
+            <i class="fa-solid fa-play text-sm ml-0.5" id="playIcon"></i>
+          </button>
+
+          <span id="currentTimeLabel" class="text-xs font-mono text-cyan-300 w-11 text-right">00:00</span>
+
+          <div class="flex-1 relative flex items-center">
+            <input type="range" id="seekSlider" min="0" max="100" step="0.05" value="0" class="w-full" />
+          </div>
+
+          <span id="durationLabel" class="text-xs font-mono text-slate-400 w-11">00:15</span>
+        </div>
+
+        <!-- Visual Multi-Track Timeline Bar -->
+        <div class="bg-studio-bg rounded-xl p-2 border border-studio-border space-y-1.5 text-[11px]">
+          <!-- Video Track -->
+          <div class="flex items-center gap-2">
+            <span class="w-16 text-slate-400 font-medium truncate"><i class="fa-solid fa-film text-cyan-400 mr-1"></i>Video</span>
+            <div class="flex-1 h-5 bg-studio-card rounded-lg relative overflow-hidden border border-slate-700/60">
+              <div id="timelineTrimRange" class="absolute top-0 bottom-0 bg-cyan-500/25 border-x-2 border-cyan-400 flex items-center px-2 text-[10px] text-cyan-200 font-semibold truncate" style="left: 0%; right: 0%;">
+                <span id="timelineVideoName">MANGNEJO Demo Clip (9:16)</span>
+              </div>
+              <div id="timelinePlayhead" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_6px_#fff]" style="left: 0%;"></div>
+            </div>
+          </div>
+          <!-- Music Track -->
+          <div class="flex items-center gap-2">
+            <span class="w-16 text-slate-400 font-medium truncate"><i class="fa-solid fa-music text-purple-400 mr-1"></i>Audio</span>
+            <div class="flex-1 h-4 bg-studio-card rounded-lg relative overflow-hidden border border-slate-700/60 flex items-center px-2">
+              <span id="timelineAudioName" class="text-[10px] text-purple-300 truncate">No background music added (Tap Audio tool)</span>
+            </div>
+          </div>
+          <!-- Overlay Track -->
+          <div class="flex items-center gap-2">
+            <span class="w-16 text-slate-400 font-medium truncate"><i class="fa-solid fa-icons text-amber-400 mr-1"></i>Layers</span>
+            <div class="flex-1 h-4 bg-studio-card rounded-lg relative overflow-hidden border border-slate-700/60 flex items-center px-2">
+              <span id="timelineOverlayInfo" class="text-[10px] text-amber-300 truncate">1 Text Layer • 1 Sticker Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT / BOTTOM: CAPCUT-STYLE EDITING TOOLS PANEL -->
+    <aside class="w-full lg:w-[390px] xl:w-[420px] bg-studio-panel border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col">
+
+      <!-- Tool Category Tabs -->
+      <div class="grid grid-cols-5 gap-1 p-2 bg-studio-bg border-b border-studio-border">
+        <button onclick="switchTool('trim')" id="tab-trim"
+          class="tool-tab tool-tab-active flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-scissors text-sm mb-1"></i>
+          <span class="text-[11px] font-semibold">Trim</span>
+        </button>
+        <button onclick="switchTool('filters')" id="tab-filters"
+          class="tool-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-sliders text-sm mb-1"></i>
+          <span class="text-[11px] font-semibold">Filters</span>
+        </button>
+        <button onclick="switchTool('text')" id="tab-text"
+          class="tool-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-font text-sm mb-1"></i>
+          <span class="text-[11px] font-semibold">Text</span>
+        </button>
+        <button onclick="switchTool('stickers')" id="tab-stickers"
+          class="tool-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+          <i class="fa-regular fa-face-smile text-sm mb-1"></i>
+          <span class="text-[11px] font-semibold">Stickers</span>
+        </button>
+        <button onclick="switchTool('audio')" id="tab-audio"
+          class="tool-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-music text-sm mb-1"></i>
+          <span class="text-[11px] font-semibold">Music</span>
+        </button>
+      </div>
+
+      <!-- Tool Panels Container -->
+      <div class="p-4 flex-1 overflow-y-auto space-y-4 max-h-[340px] lg:max-h-none">
+
+        <!-- 1. TRIM & SPEED PANEL -->
+        <div id="panel-trim" class="tool-panel space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-scissors text-cyan-400"></i> Trim & Playback Speed
+            </h2>
+            <button onclick="resetTrimSpeed()" class="text-xs text-cyan-400 hover:underline">Reset</button>
+          </div>
+
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Start Time</span>
+                <span id="trimStartVal" class="font-mono text-cyan-300">0.0s</span>
+              </div>
+              <input type="range" id="trimStartSlider" min="0" max="15" step="0.1" value="0" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">End Time</span>
+                <span id="trimEndVal" class="font-mono text-cyan-300">15.0s</span>
+              </div>
+              <input type="range" id="trimEndSlider" min="0.5" max="15" step="0.1" value="15" class="w-full" />
+            </div>
+          </div>
+
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-2.5">
+            <span class="text-xs font-semibold text-slate-300 block">Video Speed</span>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setPlaybackSpeed(0.5)" class="speed-btn py-2 rounded-xl bg-studio-bg border border-studio-border text-xs font-bold text-slate-300 hover:border-cyan-400">0.5x</button>
+              <button onclick="setPlaybackSpeed(1)" class="speed-btn py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">1.0x</button>
+              <button onclick="setPlaybackSpeed(1.5)" class="speed-btn py-2 rounded-xl bg-studio-bg border border-studio-border text-xs font-bold text-slate-300 hover:border-cyan-400">1.5x</button>
+              <button onclick="setPlaybackSpeed(2)" class="speed-btn py-2 rounded-xl bg-studio-bg border border-studio-border text-xs font-bold text-slate-300 hover:border-cyan-400">2.0x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. FILTERS & ADJUSTMENTS PANEL -->
+        <div id="panel-filters" class="tool-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i> Color Filters & Adjust
+            </h2>
+            <button onclick="resetFilters()" class="text-xs text-cyan-400 hover:underline">Reset</button>
+          </div>
+
+          <!-- Filter Presets -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="applyFilterPreset('normal')" class="filter-preset-btn py-2 px-2 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-semibold text-cyan-300">Normal</button>
+            <button onclick="applyFilterPreset('vivid')" class="filter-preset-btn py-2 px-2 rounded-xl bg-studio-card border border-studio-border text-xs font-semibold text-slate-300 hover:border-cyan-400">Vivid</button>
+            <button onclick="applyFilterPreset('bw')" class="filter-preset-btn py-2 px-2 rounded-xl bg-studio-card border border-studio-border text-xs font-semibold text-slate-300 hover:border-cyan-400">B & W</button>
+            <button onclick="applyFilterPreset('vintage')" class="filter-preset-btn py-2 px-2 rounded-xl bg-studio-card border border-studio-border text-xs font-semibold text-slate-300 hover:border-cyan-400">Vintage</button>
+            <button onclick="applyFilterPreset('warm')" class="filter-preset-btn py-2 px-2 rounded-xl bg-studio-card border border-studio-border text-xs font-semibold text-slate-300 hover:border-cyan-400">Warm</button>
+            <button onclick="applyFilterPreset('cool')" class="filter-preset-btn py-2 px-2 rounded-xl bg-studio-card border border-studio-border text-xs font-semibold text-slate-300 hover:border-cyan-400">Cool</button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Brightness</span>
+                <span id="brightnessVal" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input type="range" id="brightnessSlider" min="50" max="160" value="100" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Contrast</span>
+                <span id="contrastVal" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input type="range" id="contrastSlider" min="50" max="170" value="100" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Saturation</span>
+                <span id="saturationVal" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input type="range" id="saturationSlider" min="0" max="200" value="100" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. TEXT OVERLAY PANEL -->
+        <div id="panel-text" class="tool-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-font text-cyan-400"></i> Text Overlay
+            </h2>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" id="textEnabled" checked class="accent-cyan-400 rounded" />
+              <span>Show Text</span>
+            </label>
+          </div>
+
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Caption / Title Text</label>
+              <input type="text" id="overlayTextInput" value="MANGNEJO STUDIO" placeholder="Type text for video..."
+                class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:border-cyan-400 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Text Color</label>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="textColorInput" value="#ffffff" class="w-9 h-9 rounded-lg bg-transparent border border-studio-border cursor-pointer" />
+                  <div class="flex gap-1">
+                    <button onclick="setTextColor('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-slate-600"></button>
+                    <button onclick="setTextColor('#00e5ff')" class="w-5 h-5 rounded-full bg-cyan-400"></button>
+                    <button onclick="setTextColor('#facc15')" class="w-5 h-5 rounded-full bg-yellow-400"></button>
+                    <button onclick="setTextColor('#f43f5e')" class="w-5 h-5 rounded-full bg-rose-500"></button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Background Pill</label>
+                <select id="textBgStyle" class="w-full px-2.5 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-white outline-none">
+                  <option value="shadow">Drop Shadow</option>
+                  <option value="dark">Dark Box</option>
+                  <option value="accent">Neon Cyan Box</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Font Size</span>
+                <span id="textSizeVal" class="font-mono text-cyan-300">34px</span>
+              </div>
+              <input type="range" id="textSizeSlider" min="16" max="72" value="34" class="w-full" />
+            </div>
+
+            <p class="text-[11px] text-slate-400">
+              <i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Tip: Drag text directly on the video preview to position it anywhere.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. STICKERS PANEL -->
+        <div id="panel-stickers" class="tool-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-regular fa-face-smile text-cyan-400"></i> Stickers & Badges
+            </h2>
+            <button onclick="clearStickers()" class="text-xs text-rose-400 hover:underline">Clear All</button>
+          </div>
+
+          <!-- Sticker Grid -->
+          <div class="bg-studio-card p-3 rounded-2xl border border-studio-border">
+            <p class="text-xs text-slate-400 mb-2">Tap to add sticker onto video:</p>
+            <div class="grid grid-cols-5 gap-2 text-2xl">
+              <button onclick="addSticker('🔥')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">🔥</button>
+              <button onclick="addSticker('❤️')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">❤️</button>
+              <button onclick="addSticker('😂')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">😂</button>
+              <button onclick="addSticker('👑')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">👑</button>
+              <button onclick="addSticker('💯')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">💯</button>
+              <button onclick="addSticker('🎬')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">🎬</button>
+              <button onclick="addSticker('✨')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">✨</button>
+              <button onclick="addSticker('🎵')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">🎵</button>
+              <button onclick="addSticker('🚀')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">🚀</button>
+              <button onclick="addSticker('🇵🇰')" class="p-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border transition">🇵🇰</button>
+            </div>
+          </div>
+
+          <!-- Active Sticker Controls -->
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">Selected Sticker Size</span>
+              <button onclick="deleteSelectedSticker()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                <i class="fa-solid fa-trash-can mr-1"></i>Remove
+              </button>
+            </div>
+            <input type="range" id="stickerSizeSlider" min="28" max="130" value="60" class="w-full" />
+            <p class="text-[11px] text-slate-400">Tap & drag any sticker on the preview canvas to move or select it.</p>
+          </div>
+        </div>
+
+        <!-- 5. MUSIC & AUDIO TRACK PANEL -->
+        <div id="panel-audio" class="tool-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-music text-purple-400"></i> Music & Audio Mixer
+            </h2>
+            <button onclick="removeMusicTrack()" class="text-xs text-rose-400 hover:underline">Remove Track</button>
+          </div>
+
+          <!-- Upload MP3 / Audio -->
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <label class="cursor-pointer w-full py-3 px-4 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-dashed border-purple-400/60 text-purple-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-file-audio text-base"></i>
+              <span>Import Music / MP3 Track</span>
+              <input type="file" id="audioUpload" accept="audio/*" class="hidden" />
+            </label>
+
+            <div class="flex items-center justify-between bg-studio-bg px-3 py-2 rounded-xl border border-studio-border">
+              <span id="loadedAudioLabel" class="text-xs text-slate-300 truncate max-w-[200px]">No external audio loaded</span>
+              <button onclick="loadBuiltInBeat()" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-semibold hover:bg-cyan-500/30 shrink-0">
+                + Demo Beat
+              </button>
+            </div>
+          </div>
+
+          <!-- Volume Controls -->
+          <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300"><i class="fa-solid fa-video mr-1 text-cyan-400"></i>Original Video Volume</span>
+                <span id="videoVolVal" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input type="range" id="videoVolSlider" min="0" max="100" value="100" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300"><i class="fa-solid fa-music mr-1 text-purple-400"></i>Background Music Volume</span>
+                <span id="musicVolVal" class="font-mono text-purple-300">80%</span>
+              </div>
+              <input type="range" id="musicVolSlider" min="0" max="100" value="80" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Designer Credit Strip -->
+      <div class="px-4 py-2.5 bg-studio-bg border-t border-studio-border flex items-center justify-between text-[11px] text-slate-400">
+        <span>© 2026 <strong class="text-slate-200">MANGNEJO</strong></span>
+        <span>Designed by <strong class="text-cyan-400">SADAM H MANGNEJO</strong></span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== ABOUT US MODAL ==================== -->
+  <div id="aboutModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
+      <button onclick="closeModal('aboutModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-studio-card text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-clapperboard text-slate-950 text-xl"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white tracking-wide">MANGNEJO</h2>
+          <p class="text-xs text-cyan-400 font-semibold">Next-Gen Web & Mobile Video Editor</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-300 leading-relaxed">
+        <strong>MANGNEJO</strong> is an all-in-one browser-based creative video editing studio inspired by modern mobile editors. Create viral <strong>9:16 TikTok & Reels</strong>, trim clips, apply color grading filters, add custom text captions, stickers, and background music tracks with instant export.
+      </p>
+
+      <div class="bg-studio-card p-4 rounded-2xl border border-cyan-500/30 space-y-1">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Lead Designer & Developer</span>
+        <p class="text-base font-extrabold text-cyan-300">SADAM H MANGNEJO</p>
+        <p class="text-xs text-slate-400">UI/UX Architecture & Creative Web Engineering</p>
+      </div>
+
+      <button onclick="closeModal('aboutModal')" class="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm transition">
+        Back to Studio
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CONTACT US MODAL ==================== -->
+  <div id="contactModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
+      <button onclick="closeModal('contactModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-studio-card text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Contact Us</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Get in touch with the creator of MANGNEJO</p>
+      </div>
+
+      <div class="bg-studio-card p-3.5 rounded-2xl border border-purple-500/30 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold shrink-0">
+          SM
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] text-slate-400">Designer Name</p>
+          <p class="text-sm font-extrabold text-purple-300 truncate">SADAM H MANGNEJO</p>
+          <p class="text-[11px] text-cyan-300 truncate">Sadam_mangnejo@yahoo.com</p>
+        </div>
+      </div>
+
+      <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Your Name</label>
+          <input type="text" id="contactName" name="name" required placeholder="Enter your name"
+            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:border-cyan-400 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Your Email</label>
+          <input type="email" id="contactEmail" name="email" required placeholder="you@example.com"
+            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:border-cyan-400 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Message / Feature Request</label>
+          <textarea id="contactMsg" name="message" rows="3" required placeholder="Write your message for SADAM H MANGNEJO..."
+            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:border-cyan-400 outline-none"></textarea>
+        </div>
+
+        <div id="contactSuccessBanner" class="hidden p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-medium">
+          <i class="fa-solid fa-circle-check mr-1"></i> Message sent! If this is your first time, check <strong class="underline">Sadam_mangnejo@yahoo.com</strong> (Inbox/Spam) to activate FormSubmit.
+        </div>
+
+        <div id="contactErrorBanner" class="hidden p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-medium">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> <span id="contactErrorText">Could not send message. Please try again.</span>
+          <a id="mailtoFallbackLink" href="mailto:Sadam_mangnejo@yahoo.com" class="hidden mt-1.5 inline-flex items-center gap-1 underline font-bold text-cyan-300 hover:text-cyan-200">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Yahoo / Email App Directly
+          </a>
+        </div>
+
+        <button type="submit" id="contactSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-slate-950 font-bold text-sm transition">
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/50 text-cyan-200 text-xs font-semibold shadow-2xl flex items-center gap-2">
+    <i class="fa-solid fa-circle-info text-cyan-400"></i>
+    <span id="toastText">Notification</span>
+  </div>
+
+  <!-- Hidden Media Elements -->
+  <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+  <img id="sourceImage" crossorigin="anonymous" alt="Imported Media" class="hidden" />
+  <audio id="bgAudio" loop crossorigin="anonymous" class="hidden"></audio>
+
+  <!-- ==================== JAVASCRIPT STUDIO ENGINE ==================== -->
+  <script>
+    // --- DOM References ---
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const sourceVideo = document.getElementById('sourceVideo');
+    const sourceImage = document.getElementById('sourceImage');
+    const bgAudio = document.getElementById('bgAudio');
+
+    // --- Editor State ---
+    const state = {
+      aspectRatio: '9:16', // '9:16', '16:9', '1:1'
+      fitMode: 'cover',    // 'cover' or 'contain'
+      mediaType: 'demo',   // 'demo' | 'video' | 'image'
+      isPlaying: false,
+      useDemoMode: true,
+      demoTime: 0,
+      demoDuration: 15,
+      imageDuration: 5,
+      imageLoaded: false,
+      trimStart: 0,
+      trimEnd: 15,
+      playbackSpeed: 1,
+      filters: {
+        preset: 'normal',
+        brightness: 100,
+        contrast: 100,
+        saturation: 100
+      },
+      textOverlay: {
+        enabled: true,
+        text: 'MANGNEJO STUDIO',
+        color: '#ffffff',
+        bgStyle: 'shadow',
+        size: 34,
+        x: 0.5,
+        y: 0.2
+      },
+      stickers: [
+        { id: 1, emoji: '🔥', x: 0.78, y: 0.72, size: 56 }
+      ],
+      selectedStickerId: 1,
+      draggingTarget: null,
+      hasMusic: false,
+      videoVolume: 1,
+      musicVolume: 0.8,
+      synthInterval: null,
+      isExporting: false,
+      mediaRecorder: null
+    };
+
+    // --- Toast & Modal Helpers ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const txt = document.getElementById('toastText');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+
+      const form = e.target;
+      const submitBtn = document.getElementById('contactSubmitBtn');
+      const successBanner = document.getElementById('contactSuccessBanner');
+      const errorBanner = document.getElementById('contactErrorBanner');
+      const errorText = document.getElementById('contactErrorText');
+      const mailtoLink = document.getElementById('mailtoFallbackLink');
+
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMsg').value.trim();
+
+      if (successBanner) successBanner.classList.add('hidden');
+      if (errorBanner) errorBanner.classList.add('hidden');
+      if (mailtoLink) mailtoLink.classList.add('hidden');
+
+      if (!name || !email || !message) {
+        if (errorText) errorText.textContent = 'Please fill in all fields before sending.';
+        if (errorBanner) errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      const recipient = 'Sadam_mangnejo@yahoo.com';
+      const mailSubject = encodeURIComponent(`MANGNEJO Message from ${name}`);
+      const mailBody = encodeURIComponent(`Name: ${name}
+Email: ${email}
+
+Message:
+${message}`);
+      const mailtoHref = `mailto:${recipient}?subject=${mailSubject}&body=${mailBody}`;
+      if (mailtoLink) mailtoLink.href = mailtoHref;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+
+      try {
+        // FormSubmit's AJAX endpoint expects JSON. FormData can fail on some
+        // hosted/preview origins, so send a JSON payload and validate its reply.
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        let response;
+        let data = {};
+        try {
+          response = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              _subject: `New Message from MANGNEJO Studio (${name})`,
+              _replyto: email,
+              _captcha: 'false',
+              name: name,
+              email: email,
+              message: message
+            }),
+            signal: controller.signal
+          });
+          data = await response.json().catch(() => ({}));
+        } finally {
+          clearTimeout(timeoutId);
+        }
+
+        const successValue = String(data.success || '').toLowerCase();
+        if (!response || !response.ok || successValue === 'false' ||
+            (data.success !== true && successValue !== 'true' &&
+             !/success|sent|submitt/i.test(String(data.message || '')))) {
+          throw new Error(data.message || 'The message could not be confirmed by FormSubmit. Please use the direct email option below.');
+        }
+
+        if (successBanner) successBanner.classList.remove('hidden');
+        form.reset();
+        showToast('Message sent successfully');
+      } catch (err) {
+        if (errorText) {
+          errorText.textContent = err.name === 'AbortError'
+            ? 'Sending timed out. Please try again or use the direct email option below.'
+            : (err.message || 'Network error while sending message. Please use the direct email option below.');
+        }
+        if (mailtoLink) mailtoLink.classList.remove('hidden');
+        if (errorBanner) errorBanner.classList.remove('hidden');
+        showToast('Message not confirmed — use the direct email option');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Message';
+        }
+      }
+    }
+
+    // --- Aspect Ratio & Canvas Sizing ---
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('text-slate-300', 'hover:bg-studio-card');
+      });
+      const activeId = 'ratio-' + ratio.replace(':', '-');
+      const activeBtn = document.getElementById(activeId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-cyan-500', 'text-slate-950');
+        activeBtn.classList.remove('text-slate-300', 'hover:bg-studio-card');
+      }
+      resizeCanvas();
+      updateTimelineLabels();
+      showToast(`Canvas aspect ratio set to ${ratio}`);
+    }
+
+    function toggleFitMode() {
+      state.fitMode = state.fitMode === 'cover' ? 'contain' : 'cover';
+      const label = document.getElementById('fitModeText');
+      if (label) {
+        label.textContent = state.fitMode === 'cover' ? 'Cover' : 'Fit';
+      }
+      showToast(`Framing mode: ${label ? label.textContent : state.fitMode}`);
+    }
+
+    function resizeCanvas() {
+      if (!canvasWrapper || !canvas) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const availW = Math.max(200, rect.width - 32);
+      const availH = Math.max(220, rect.height - 32);
+
+      let ratioNum = 9 / 16;
+      if (state.aspectRatio === '16:9') ratioNum = 16 / 9;
+      else if (state.aspectRatio === '1:1') ratioNum = 1 / 1;
+
+      let displayW = availW;
+      let displayH = displayW / ratioNum;
+
+      if (displayH > availH) {
+        displayH = availH;
+        displayW = displayH * ratioNum;
+      }
+
+      canvas.style.width = Math.round(displayW) + 'px';
+      canvas.style.height = Math.round(displayH) + 'px';
+
+      // Internal high-DPI / studio resolution
+      const baseHeight = state.aspectRatio === '16:9' ? 720 : 960;
+      canvas.width = Math.round(baseHeight * ratioNum);
+      canvas.height = baseHeight;
+    }
+
+    // --- Tool Tabs ---
+    function switchTool(toolName) {
+      document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.classList.remove('tool-tab-active');
+      });
+      const activeTab = document.getElementById('tab-' + toolName);
+      if (activeTab) activeTab.classList.add('tool-tab-active');
+
+      document.querySelectorAll('.tool-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById('panel-' + toolName);
+      if (activePanel) activePanel.classList.remove('hidden');
+    }
+
+    // --- Video Import & Demo Clip ---
+    document.getElementById('videoUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.useDemoMode = false;
+      state.mediaType = 'video';
+      state.imageLoaded = false;
+      document.getElementById('imageDurationControl').classList.add('hidden');
+      document.getElementById('imageDurationControl').classList.remove('flex');
+      sourceVideo.src = url;
+      sourceVideo.load();
+      sourceVideo.onloadedmetadata = () => {
+        const dur = sourceVideo.duration || 15;
+        state.trimStart = 0;
+        state.trimEnd = dur;
+        setupSlidersForDuration(dur);
+        document.getElementById('timelineVideoName').textContent = '🎬 ' + file.name;
+        sourceVideo.currentTime = 0;
+        state.isPlaying = true;
+        sourceVideo.play().catch(() => {});
+        if (state.hasMusic) bgAudio.play().catch(() => {});
+        updatePlayIcon();
+        showToast('Video loaded: ' + file.name);
+      };
+    });
+
+    // --- Image Import (PNG, JPG, WEBP, GIF) ---
+    document.getElementById('imageUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      sourceVideo.pause();
+      state.useDemoMode = false;
+      state.mediaType = 'image';
+      state.imageLoaded = false;
+
+      sourceImage.onload = () => {
+        state.imageLoaded = true;
+        const dur = parseFloat(document.getElementById('imageDurationSelect').value) || 5;
+        state.imageDuration = dur;
+        state.demoTime = 0;
+        state.trimStart = 0;
+        state.trimEnd = dur;
+        setupSlidersForDuration(dur);
+
+        const ctrl = document.getElementById('imageDurationControl');
+        ctrl.classList.remove('hidden');
+        ctrl.classList.add('flex');
+
+        document.getElementById('timelineVideoName').textContent = `🖼️ ${file.name} (${dur}s)`;
+        state.isPlaying = true;
+        if (state.hasMusic) {
+          bgAudio.currentTime = 0;
+          bgAudio.play().catch(() => {});
+        }
+        updatePlayIcon();
+        showToast('Image loaded: ' + file.name);
+      };
+      sourceImage.src = url;
+    });
+
+    function setImageDuration(seconds) {
+      if (!seconds || seconds <= 0) return;
+      state.imageDuration = seconds;
+      if (state.mediaType === 'image') {
+        state.trimStart = 0;
+        state.trimEnd = seconds;
+        if (state.demoTime > seconds) state.demoTime = 0;
+        setupSlidersForDuration(seconds);
+        showToast(`Image duration set to ${seconds}s`);
+      }
+    }
+
+    function loadDemoMode() {
+      state.useDemoMode = true;
+      state.mediaType = 'demo';
+      state.imageLoaded = false;
+      document.getElementById('imageDurationControl').classList.add('hidden');
+      document.getElementById('imageDurationControl').classList.remove('flex');
+      sourceVideo.pause();
+      state.demoTime = 0;
+      state.demoDuration = 15;
+      state.trimStart = 0;
+      state.trimEnd = 15;
+      setupSlidersForDuration(15);
+      document.getElementById('timelineVideoName').textContent = `MANGNEJO Demo Clip (${state.aspectRatio})`;
+      showToast('Loaded animated MANGNEJO demo clip');
+    }
+
+    function setupSlidersForDuration(dur) {
+      const seek = document.getElementById('seekSlider');
+      const tStart = document.getElementById('trimStartSlider');
+      const tEnd = document.getElementById('trimEndSlider');
+
+      seek.max = dur;
+      seek.value = 0;
+
+      tStart.max = dur;
+      tStart.value = 0;
+
+      tEnd.max = dur;
+      tEnd.value = dur;
+
+      document.getElementById('trimStartVal').textContent = '0.0s';
+      document.getElementById('trimEndVal').textContent = dur.toFixed(1) + 's';
+      document.getElementById('durationLabel').textContent = formatTime(dur);
+      updateTimelineTrimVisual();
+    }
+
+    // --- Playback Controls ---
+    function togglePlay() {
+      state.isPlaying = !state.isPlaying;
+      if (state.isPlaying) {
+        if (state.mediaType === 'video') {
+          if (sourceVideo.currentTime >= state.trimEnd || sourceVideo.currentTime < state.trimStart) {
+            sourceVideo.currentTime = state.trimStart;
+          }
+          sourceVideo.play().catch(() => {});
+        } else if (state.demoTime >= state.trimEnd || state.demoTime < state.trimStart) {
+          state.demoTime = state.trimStart;
+        }
+        if (state.hasMusic) {
+          bgAudio.currentTime = getCurrentTime() % (bgAudio.duration || 15);
+          bgAudio.play().catch(() => {});
+        }
+      } else {
+        if (state.mediaType === 'video') sourceVideo.pause();
+        if (state.hasMusic) bgAudio.pause();
+      }
+      updatePlayIcon();
+    }
+
+    function updatePlayIcon() {
+      const icon = document.getElementById('playIcon');
+      icon.className = state.isPlaying ? 'fa-solid fa-pause text-sm' : 'fa-solid fa-play text-sm ml-0.5';
+    }
+
+    function getCurrentTime() {
+      return state.mediaType === 'video' ? (sourceVideo.currentTime || 0) : state.demoTime;
+    }
+
+    function getTotalDuration() {
+      if (state.mediaType === 'video') return sourceVideo.duration || 15;
+      if (state.mediaType === 'image') return state.imageDuration || 5;
+      return state.demoDuration;
+    }
+
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (state.mediaType === 'video') {
+        sourceVideo.currentTime = val;
+      } else {
+        state.demoTime = val;
+      }
+      if (state.hasMusic && bgAudio.duration) {
+        bgAudio.currentTime = val % bgAudio.duration;
+      }
+    });
+
+    // --- Trim & Speed Controls ---
+    document.getElementById('trimStartSlider').addEventListener('input', (e) => {
+      let val = parseFloat(e.target.value);
+      if (val >= state.trimEnd - 0.5) val = Math.max(0, state.trimEnd - 0.5);
+      e.target.value = val;
+      state.trimStart = val;
+      document.getElementById('trimStartVal').textContent = val.toFixed(1) + 's';
+      if (getCurrentTime() < val) {
+        if (state.useDemoMode) state.demoTime = val;
+        else sourceVideo.currentTime = val;
+      }
+      updateTimelineTrimVisual();
+    });
+
+    document.getElementById('trimEndSlider').addEventListener('input', (e) => {
+      let val = parseFloat(e.target.value);
+      if (val <= state.trimStart + 0.5) val = Math.min(getTotalDuration(), state.trimStart + 0.5);
+      e.target.value = val;
+      state.trimEnd = val;
+      document.getElementById('trimEndVal').textContent = val.toFixed(1) + 's';
+      updateTimelineTrimVisual();
+    });
+
+    function updateTimelineTrimVisual() {
+      const dur = getTotalDuration() || 15;
+      const leftPct = (state.trimStart / dur) * 100;
+      const rightPct = 100 - (state.trimEnd / dur) * 100;
+      const bar = document.getElementById('timelineTrimRange');
+      bar.style.left = leftPct + '%';
+      bar.style.right = Math.max(0, rightPct) + '%';
+    }
+
+    function setPlaybackSpeed(speed) {
+      state.playbackSpeed = speed;
+      sourceVideo.playbackRate = speed;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('bg-studio-bg', 'text-slate-300');
+        if (parseFloat(btn.textContent) === speed) {
+          btn.classList.add('bg-cyan-500', 'text-slate-950');
+          btn.classList.remove('bg-studio-bg', 'text-slate-300');
+        }
+      });
+      showToast(`Speed set to ${speed}x`);
+    }
+
+    function resetTrimSpeed() {
+      const dur = getTotalDuration();
+      state.trimStart = 0;
+      state.trimEnd = dur;
+      setupSlidersForDuration(dur);
+      setPlaybackSpeed(1);
+    }
+
+    // --- Color Filters & Adjustments ---
+    function applyFilterPreset(preset) {
+      state.filters.preset = preset;
+      document.querySelectorAll('.filter-preset-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500/20', 'border-cyan-400', 'text-cyan-300');
+        btn.classList.add('bg-studio-card', 'border-studio-border', 'text-slate-300');
+      });
+      event.target.classList.add('bg-cyan-500/20', 'border-cyan-400', 'text-cyan-300');
+      event.target.classList.remove('bg-studio-card', 'border-studio-border', 'text-slate-300');
+
+      if (preset === 'normal') {
+        setFilterSliders(100, 100, 100);
+      } else if (preset === 'vivid') {
+        setFilterSliders(106, 118, 145);
+      } else if (preset === 'bw') {
+        setFilterSliders(102, 120, 0);
+      } else if (preset === 'vintage') {
+        setFilterSliders(105, 92, 75);
+      } else if (preset === 'warm') {
+        setFilterSliders(106, 105, 120);
+      } else if (preset === 'cool') {
+        setFilterSliders(100, 108, 95);
+      }
+    }
+
+    function setFilterSliders(b, c, s) {
+      state.filters.brightness = b;
+      state.filters.contrast = c;
+      state.filters.saturation = s;
+      document.getElementById('brightnessSlider').value = b;
+      document.getElementById('contrastSlider').value = c;
+      document.getElementById('saturationSlider').value = s;
+      document.getElementById('brightnessVal').textContent = b + '%';
+      document.getElementById('contrastVal').textContent = c + '%';
+      document.getElementById('saturationVal').textContent = s + '%';
+    }
+
+    function resetFilters() {
+      state.filters.preset = 'normal';
+      setFilterSliders(100, 100, 100);
+      showToast('Filters reset');
+    }
+
+    document.getElementById('brightnessSlider').addEventListener('input', e => {
+      state.filters.brightness = e.target.value;
+      document.getElementById('brightnessVal').textContent = e.target.value + '%';
+    });
+    document.getElementById('contrastSlider').addEventListener('input', e => {
+      state.filters.contrast = e.target.value;
+      document.getElementById('contrastVal').textContent = e.target.value + '%';
+    });
+    document.getElementById('saturationSlider').addEventListener('input', e => {
+      state.filters.saturation = e.target.value;
+      document.getElementById('saturationVal').textContent = e.target.value + '%';
+    });
+
+    function buildCanvasFilterString() {
+      let f = `brightness(${state.filters.brightness}%) contrast(${state.filters.contrast}%) saturate(${state.filters.saturation}%)`;
+      if (state.filters.preset === 'vintage') f += ' sepia(35%)';
+      if (state.filters.preset === 'warm') f += ' sepia(20%) hue-rotate(-8deg)';
+      if (state.filters.preset === 'cool') f += ' hue-rotate(15deg)';
+      return f;
+    }
+
+    // --- Text Overlay Controls ---
+    document.getElementById('textEnabled').addEventListener('change', e => {
+      state.textOverlay.enabled = e.target.checked;
+      updateTimelineLabels();
+    });
+    document.getElementById('overlayTextInput').addEventListener('input', e => {
+      state.textOverlay.text = e.target.value;
+    });
+    document.getElementById('textColorInput').addEventListener('input', e => {
+      state.textOverlay.color = e.target.value;
+    });
+    function setTextColor(hex) {
+      state.textOverlay.color = hex;
+      document.getElementById('textColorInput').value = hex;
+    }
+    document.getElementById('textBgStyle').addEventListener('change', e => {
+      state.textOverlay.bgStyle = e.target.value;
+    });
+    document.getElementById('textSizeSlider').addEventListener('input', e => {
+      state.textOverlay.size = parseInt(e.target.value);
+      document.getElementById('textSizeVal').textContent = e.target.value + 'px';
+    });
+
+    // --- Stickers Controls ---
+    function addSticker(emoji) {
+      const id = Date.now();
+      state.stickers.push({
+        id,
+        emoji,
+        x: 0.35 + Math.random() * 0.3,
+        y: 0.4 + Math.random() * 0.3,
+        size: parseInt(document.getElementById('stickerSizeSlider').value) || 60
+      });
+      state.selectedStickerId = id;
+      updateTimelineLabels();
+      showToast('Added sticker ' + emoji);
+    }
+
+    document.getElementById('stickerSizeSlider').addEventListener('input', e => {
+      const target = state.stickers.find(s => s.id === state.selectedStickerId) || state.stickers[state.stickers.length - 1];
+      if (target) target.size = parseInt(e.target.value);
+    });
+
+    function deleteSelectedSticker() {
+      if (!state.stickers.length) return;
+      state.stickers = state.stickers.filter(s => s.id !== state.selectedStickerId);
+      state.selectedStickerId = state.stickers.length ? state.stickers[state.stickers.length - 1].id : null;
+      updateTimelineLabels();
+      showToast('Sticker removed');
+    }
+
+    function clearStickers() {
+      state.stickers = [];
+      state.selectedStickerId = null;
+      updateTimelineLabels();
+      showToast('All stickers cleared');
+    }
+
+    function updateTimelineLabels() {
+      const txtCount = state.textOverlay.enabled && state.textOverlay.text.trim() ? '1 Text Layer' : 'No Text';
+      const stkCount = `${state.stickers.length} Sticker${state.stickers.length === 1 ? '' : 's'}`;
+      document.getElementById('timelineOverlayInfo').textContent = `${txtCount} • ${stkCount} Active`;
+      if (state.useDemoMode) {
+        document.getElementById('timelineVideoName').textContent = `MANGNEJO Demo Clip (${state.aspectRatio})`;
+      }
+    }
+
+    // --- Dragging Text & Stickers Directly on Canvas ---
+    function getPointerNormCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: (clientX - rect.left) / rect.width,
+        y: (clientY - rect.top) / rect.height
+      };
+    }
+
+    function onCanvasPointerDown(evt) {
+      const pos = getPointerNormCoords(evt);
+      // Check stickers from topmost to bottom
+      for (let i = state.stickers.length - 1; i >= 0; i--) {
+        const s = state.stickers[i];
+        if (Math.abs(pos.x - s.x) < 0.1 && Math.abs(pos.y - s.y) < 0.08) {
+          state.selectedStickerId = s.id;
+          document.getElementById('stickerSizeSlider').value = s.size;
+          state.draggingTarget = { type: 'sticker', id: s.id, offsetX: pos.x - s.x, offsetY: pos.y - s.y };
+          return;
+        }
+      }
+      // Check text overlay
+      if (state.textOverlay.enabled && state.textOverlay.text.trim()) {
+        if (Math.abs(pos.x - state.textOverlay.x) < 0.32 && Math.abs(pos.y - state.textOverlay.y) < 0.09) {
+          state.draggingTarget = { type: 'text', offsetX: pos.x - state.textOverlay.x, offsetY: pos.y - state.textOverlay.y };
+        }
+      }
+    }
+
+    function onCanvasPointerMove(evt) {
+      if (!state.draggingTarget) return;
+      evt.preventDefault();
+      const pos = getPointerNormCoords(evt);
+      const nx = Math.min(0.95, Math.max(0.05, pos.x - state.draggingTarget.offsetX));
+      const ny = Math.min(0.95, Math.max(0.05, pos.y - state.draggingTarget.offsetY));
+
+      if (state.draggingTarget.type === 'text') {
+        state.textOverlay.x = nx;
+        state.textOverlay.y = ny;
+      } else if (state.draggingTarget.type === 'sticker') {
+        const s = state.stickers.find(item => item.id === state.draggingTarget.id);
+        if (s) {
+          s.x = nx;
+          s.y = ny;
+        }
+      }
+    }
+
+    function onCanvasPointerUp() {
+      state.draggingTarget = null;
+    }
+
+    canvas.addEventListener('mousedown', onCanvasPointerDown);
+    window.addEventListener('mousemove', onCanvasPointerMove);
+    window.addEventListener('mouseup', onCanvasPointerUp);
+    canvas.addEventListener('touchstart', onCanvasPointerDown, { passive: false });
+    window.addEventListener('touchmove', onCanvasPointerMove, { passive: false });
+    window.addEventListener('touchend', onCanvasPointerUp);
+
+    // --- Music & Audio Controls ---
+    document.getElementById('audioUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopDemoBeat();
+      const url = URL.createObjectURL(file);
+      bgAudio.src = url;
+      bgAudio.volume = state.musicVolume;
+      state.hasMusic = true;
+      document.getElementById('loadedAudioLabel').textContent = file.name;
+      document.getElementById('timelineAudioName').textContent = '🎵 ' + file.name;
+      if (state.isPlaying) bgAudio.play().catch(() => {});
+      showToast('Music added: ' + file.name);
+    });
+
+    // Built-in Web Audio Synth Beat (no external URL required)
+    let webAudioCtx = null;
+    let demoBeatActive = false;
+    function loadBuiltInBeat() {
+      stopDemoBeat();
+      bgAudio.removeAttribute('src');
+      state.hasMusic = false;
+      demoBeatActive = true;
+      document.getElementById('loadedAudioLabel').textContent = 'MANGNEJO Lo-Fi Synth Beat';
+      document.getElementById('timelineAudioName').textContent = '🎵 MANGNEJO Lo-Fi Synth Beat (Active)';
+
+      if (!webAudioCtx) {
+        webAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (webAudioCtx.state === 'suspended') webAudioCtx.resume();
+
+      let step = 0;
+      const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+      state.synthInterval = setInterval(() => {
+        if (!state.isPlaying || !demoBeatActive) return;
+        const now = webAudioCtx.currentTime;
+        const osc = webAudioCtx.createOscillator();
+        const gain = webAudioCtx.createGain();
+        osc.type = step % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(notes[step % notes.length], now);
+        gain.gain.setValueAtTime(0.12 * state.musicVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain);
+        gain.connect(webAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+        step++;
+      }, 420);
+      showToast('Demo Beat loaded! Press Play to hear.');
+    }
+
+    function stopDemoBeat() {
+      demoBeatActive = false;
+      if (state.synthInterval) {
+        clearInterval(state.synthInterval);
+        state.synthInterval = null;
+      }
+    }
+
+    function removeMusicTrack() {
+      stopDemoBeat();
+      bgAudio.pause();
+      bgAudio.removeAttribute('src');
+      state.hasMusic = false;
+      document.getElementById('loadedAudioLabel').textContent = 'No external audio loaded';
+      document.getElementById('timelineAudioName').textContent = 'No background music added (Tap Audio tool)';
+      showToast('Music track removed');
+    }
+
+    document.getElementById('videoVolSlider').addEventListener('input', e => {
+      state.videoVolume = e.target.value / 100;
+      sourceVideo.volume = state.videoVolume;
+      document.getElementById('videoVolVal').textContent = e.target.value + '%';
+    });
+
+    document.getElementById('musicVolSlider').addEventListener('input', e => {
+      state.musicVolume = e.target.value / 100;
+      bgAudio.volume = state.musicVolume;
+      document.getElementById('musicVolVal').textContent = e.target.value + '%';
+    });
+
+    // --- Format Time Helper ---
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    // --- Procedural Animated Demo Background (when no video uploaded) ---
+    function drawDemoBackground(t) {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      const hue1 = (t * 28) % 360;
+      const hue2 = (hue1 + 75) % 360;
+      grad.addColorStop(0, `hsl(${hue1}, 75%, 24%)`);
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, `hsl(${hue2}, 80%, 28%)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Animated Glowing Orbs
+      for (let i = 0; i < 4; i++) {
+        const cx = w * (0.5 + 0.32 * Math.cos(t * 1.1 + i * 1.6));
+        const cy = h * (0.5 + 0.32 * Math.sin(t * 0.9 + i * 2.1));
+        const r = Math.min(w, h) * (0.16 + 0.04 * Math.sin(t * 2 + i));
+        const orb = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+        orb.addColorStop(0, i % 2 === 0 ? 'rgba(0, 229, 255, 0.45)' : 'rgba(168, 85, 247, 0.45)');
+        orb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle Center Watermark Frame
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Import Your Video or Edit This Demo Clip', w / 2, h * 0.5);
+    }
+
+    // --- Main Render Loop ---
+    let lastFrameTime = performance.now();
+    function renderLoop(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      // Advance playback & enforce Trim loop
+      if (state.isPlaying) {
+        if (state.mediaType !== 'video') {
+          state.demoTime += dt * state.playbackSpeed;
+          if (state.demoTime >= state.trimEnd) {
+            if (state.isExporting) {
+              finishExport();
+            } else {
+              state.demoTime = state.trimStart;
+            }
+          }
+        } else if (sourceVideo.readyState >= 2) {
+          if (sourceVideo.currentTime >= state.trimEnd || sourceVideo.ended) {
+            if (state.isExporting) {
+              finishExport();
+            } else {
+              sourceVideo.currentTime = state.trimStart;
+              sourceVideo.play().catch(() => {});
+            }
+          }
+        }
+      }
+
+      // Update UI Timecode & Playhead
+      const cur = getCurrentTime();
+      const dur = getTotalDuration() || 15;
+      document.getElementById('currentTimeLabel').textContent = formatTime(cur);
+      document.getElementById('seekSlider').value = cur;
+      document.getElementById('timelinePlayhead').style.left = Math.min(100, (cur / dur) * 100) + '%';
+
+      if (state.isExporting) {
+        const span = Math.max(0.5, state.trimEnd - state.trimStart);
+        const pct = Math.min(100, Math.max(0, Math.round(((cur - state.trimStart) / span) * 100)));
+        document.getElementById('exportProgressBar').style.width = pct + '%';
+        document.getElementById('exportPercent').textContent = pct + '%';
+      }
+
+      // Draw Frame onto Canvas
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Apply Video/Image Color Filters
+      ctx.filter = buildCanvasFilterString();
+
+      if (state.mediaType === 'image' && state.imageLoaded) {
+        const iw = sourceImage.naturalWidth || sourceImage.width || 1;
+        const ih = sourceImage.naturalHeight || sourceImage.height || 1;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = state.fitMode === 'cover'
+          ? Math.max(cw / iw, ch / ih)
+          : Math.min(cw / iw, ch / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+        ctx.drawImage(sourceImage, dx, dy, dw, dh);
+      } else if (state.useDemoMode || sourceVideo.readyState < 2) {
+        drawDemoBackground(state.demoTime);
+      } else {
+        const vw = sourceVideo.videoWidth;
+        const vh = sourceVideo.videoHeight;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = state.fitMode === 'cover'
+          ? Math.max(cw / vw, ch / vh)
+          : Math.min(cw / vw, ch / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+        ctx.drawImage(sourceVideo, dx, dy, dw, dh);
+      }
+
+      ctx.filter = 'none';
+
+      // Draw Stickers
+      state.stickers.forEach(s => {
+        const sx = s.x * canvas.width;
+        const sy = s.y * canvas.height;
+        ctx.font = `${s.size}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s.emoji, sx, sy);
+      });
+
+      // Draw Text Overlay
+      if (state.textOverlay.enabled && state.textOverlay.text.trim()) {
+        const tx = state.textOverlay.x * canvas.width;
+        const ty = state.textOverlay.y * canvas.height;
+        const fontSize = state.textOverlay.size;
+        ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const metrics = ctx.measureText(state.textOverlay.text);
+        const padX = 18;
+        const padY = 10;
+        const boxW = metrics.width + padX * 2;
+        const boxH = fontSize + padY * 1.6;
+
+        if (state.textOverlay.bgStyle === 'dark') {
+          ctx.fillStyle = 'rgba(11, 13, 18, 0.78)';
+          roundRect(ctx, tx - boxW / 2, ty - boxH / 2, boxW, boxH, 14);
+          ctx.fill();
+        } else if (state.textOverlay.bgStyle === 'accent') {
+          ctx.fillStyle = 'rgba(0, 229, 255, 0.9)';
+          roundRect(ctx, tx - boxW / 2, ty - boxH / 2, boxW, boxH, 14);
+          ctx.fill();
+        } else if (state.textOverlay.bgStyle === 'shadow') {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetX = 2;
+          ctx.shadowOffsetY = 3;
+        }
+
+        ctx.fillStyle = state.textOverlay.bgStyle === 'accent' ? '#0b0d12' : state.textOverlay.color;
+        ctx.fillText(state.textOverlay.text, tx, ty);
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+      }
+
+      ctx.restore();
+      requestAnimationFrame(renderLoop);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // --- Export / Render Video via MediaRecorder ---
+    let recordedChunks = [];
+    function startExport() {
+      if (state.isExporting) return;
+      if (typeof MediaRecorder === 'undefined') {
+        showToast('Video export is not supported in this browser.');
+        return;
+      }
+
+      state.isExporting = true;
+      recordedChunks = [];
+      document.getElementById('exportOverlay').classList.remove('hidden');
+
+      // Reset to trimStart
+      if (state.mediaType !== 'video') {
+        state.demoTime = state.trimStart;
+      } else {
+        sourceVideo.currentTime = state.trimStart;
+      }
+      if (state.hasMusic) {
+        bgAudio.currentTime = 0;
+      }
+
+      const canvasStream = canvas.captureStream(30);
+      const tracks = [...canvasStream.getVideoTracks()];
+
+      // Attempt to capture audio if available
+      try {
+        if (state.mediaType === 'video' && sourceVideo.captureStream) {
+          const vStream = sourceVideo.captureStream();
+          vStream.getAudioTracks().forEach(t => tracks.push(t));
+        }
+        if (state.hasMusic && bgAudio.captureStream) {
+          const aStream = bgAudio.captureStream();
+          aStream.getAudioTracks().forEach(t => tracks.push(t));
+        }
+      } catch (err) {
+        // Fallback to video-only canvas stream if cross-origin audio capture restricted
+      }
+
+      const combinedStream = new MediaStream(tracks);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+
+      state.mediaRecorder = new MediaRecorder(combinedStream, { mimeType });
+      state.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      state.mediaRecorder.onstop = () => {
+        if (recordedChunks.length > 0 && state.isExporting) {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `MANGNEJO_${state.aspectRatio.replace(':', 'x')}_${Date.now()}.webm`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Video exported & downloaded!');
+        }
+        state.isExporting = false;
+        state.isPlaying = false;
+        updatePlayIcon();
+        document.getElementById('exportOverlay').classList.add('hidden');
+      };
+
+      state.mediaRecorder.start(200);
+      state.isPlaying = true;
+      if (state.mediaType === 'video') sourceVideo.play().catch(() => {});
+      if (state.hasMusic) bgAudio.play().catch(() => {});
+      updatePlayIcon();
+    }
+
+    function finishExport() {
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      if (state.mediaType === 'video') sourceVideo.pause();
+      if (state.hasMusic) bgAudio.pause();
+    }
+
+    function cancelExport() {
+      state.isExporting = false;
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      state.isPlaying = false;
+      if (state.mediaType === 'video') sourceVideo.pause();
+      if (state.hasMusic) bgAudio.pause();
+      updatePlayIcon();
+      document.getElementById('exportOverlay').classList.add('hidden');
+      showToast('Export cancelled');
+    }
+
+    // --- Window Init & Resize ---
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      updateTimelineLabels();
+      requestAnimationFrame(renderLoop);
+    };
+
+    // --- MANGNEJO PWA Install ---
+    let mangnejoInstallPrompt = null;
+    const mangnejoInstallButton = document.getElementById('installAppBtn');
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      mangnejoInstallPrompt = event;
+      if (mangnejoInstallButton) mangnejoInstallButton.classList.remove('hidden');
+    });
+
+    async function installMANGNEJOApp() {
+      if (mangnejoInstallPrompt) {
+        mangnejoInstallPrompt.prompt();
+        await mangnejoInstallPrompt.userChoice;
+        mangnejoInstallPrompt = null;
+        return;
+      }
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        showToast('MANGNEJO is already installed!');
+      } else {
+        showToast('Install ke liye website ko HTTPS URL par Chrome mein open karein.');
+      }
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((error) => {
+          console.warn('MANGNEJO service worker registration failed:', error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
